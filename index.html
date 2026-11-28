@@ -279,7 +279,7 @@
 
           <button class="arch-channel-card" type="button" data-channel-cat="projects" data-channel-group="YEAR_YOU" aria-haspopup="dialog" aria-controls="archiveTerminal">
             <div class="arch-channel-art">
-              <img src="/assets/archive/shows/show-year-you.jpg" alt="YEAR/YOU A KingVision Original poster" loading="lazy" />
+              <img src="/assets/archive/shows/show-year-you.jpg?v=2" alt="YEAR/YOU A KingVision Original poster" loading="lazy" />
             </div>
             <div class="arch-channel-meta">
               <span class="arch-card-code">CH-02 · ORIGINAL</span>
@@ -339,14 +339,14 @@
             <svg class="exit-arrow acc-cyan" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.6"/></svg>
           </button>
 
-          <button id="archiveCardFlower" class="arch-featured-card" type="button" aria-haspopup="dialog" aria-controls="archiveTerminal" aria-label="Signal Flower (EXP-0031) — Open Archive Terminal">
+          <button id="archiveCardFlower" class="arch-featured-card" type="button" aria-label="Watch GTA Bop — Dream Trailer (EXP-0106)">
             <div class="arch-card-thumb">
-              <img src="/assets/archive/featured-signal-flower.webp" alt="Hand-drawn crown sketch for Signal Flower" width="320" height="188" />
+              <img src="/assets/archive/thumbs/gta-bop-dream-trailer.jpg" alt="GTA Bop — Dream Trailer artwork" width="320" height="188" />
             </div>
             <div class="arch-card-copy">
-              <span class="arch-card-code">EXP-0031</span>
-              <strong>Signal Flower</strong>
-              <p>Experiment notes — visual propagation (Restricted)</p>
+              <span class="arch-card-code">EXP-0106</span>
+              <strong>GTA Bop</strong>
+              <p>Dream Trailer (Bop falls asleep mid-game)</p>
             </div>
             <svg class="exit-arrow acc-cyan" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.6"/></svg>
           </button>
@@ -515,7 +515,11 @@
       <iframe id="archiveViewerEmbed" class="viewer-embed" title="KingVision Archive Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
     </div>
     <div class="viewer-controls" aria-label="Video playback controls">
-      <button id="viewerPlayPause" class="viewer-btn viewer-btn--primary" type="button" aria-label="Play or pause video">PAUSE</button>
+      <div class="viewer-transport">
+        <button id="viewerBack" class="viewer-btn" type="button" aria-label="Skip back 5 seconds">-5s</button>
+        <button id="viewerPlayPause" class="viewer-btn viewer-btn--primary" type="button" aria-label="Play or pause video">PAUSE</button>
+        <button id="viewerFwd" class="viewer-btn" type="button" aria-label="Skip forward 5 seconds">+5s</button>
+      </div>
       <input id="viewerScrub" class="viewer-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek video timeline" />
       <span id="viewerTime" class="viewer-time">00:00 / 00:00</span>
       <button id="viewerMute" class="viewer-btn" type="button" aria-label="Mute or unmute video">MUTE</button>

@@ -266,6 +266,12 @@ dialog video { display: block; width: 100%; max-height: 70dvh; background: #000;
   border-top: 1px solid rgba(235, 231, 223, .16);
   background: #080b10;
 }
+.viewer-transport {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  flex-shrink: 0;
+}
 .viewer-btn {
   min-height: 36px;
   padding: .45rem .75rem;

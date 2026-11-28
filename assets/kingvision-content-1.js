@@ -669,6 +669,8 @@ function setupStationId() {
   const embed = document.getElementById('archiveViewerEmbed');
   const controlsBar = dialog?.querySelector('.viewer-controls');
   const playPauseBtn = document.getElementById('viewerPlayPause');
+  const backBtn = document.getElementById('viewerBack');
+  const fwdBtn = document.getElementById('viewerFwd');
   const scrubEl = document.getElementById('viewerScrub');
   const timeEl = document.getElementById('viewerTime');
   const muteBtn = document.getElementById('viewerMute');
@@ -730,6 +732,28 @@ function setupStationId() {
       video.play().catch(() => {});
     }
   };
+
+  function stepVideo(deltaSec) {
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    if (!dur) return;
+    const step = dur < 25 ? (deltaSec > 0 ? 2 : -2) : deltaSec;
+    video.currentTime = Math.max(0, Math.min(dur, video.currentTime + step));
+    syncViewerControls();
+  }
+
+  backBtn?.addEventListener('click', () => stepVideo(-5));
+  fwdBtn?.addEventListener('click', () => stepVideo(5));
+
+  dialog.addEventListener('keydown', (e) => {
+    if (!dialog.open || video.hidden) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepVideo(-5);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepVideo(5);
+    }
+  });
 
   playPauseBtn?.addEventListener('click', () => {
     if (video.paused) video.play().catch(() => {});
@@ -822,7 +846,7 @@ function setupArchiveTerminal() {
     if (record.thumbnail) return record.thumbnail;
     const g = (record.group || '').toUpperCase();
     if (g.includes('CITY WATCH')) return '/assets/archive/shows/show-city-watch.jpg';
-    if (g.includes('YEAR_YOU')) return '/assets/archive/shows/show-year-you.jpg';
+    if (g.includes('YEAR_YOU')) return '/assets/archive/shows/show-year-you.jpg?v=2';
     if (g.includes('BOP')) return '/assets/archive/shows/show-bopcorn.png';
     if (g.includes('FOUND TAPES')) return '/assets/archive/shows/show-found-tapes.jpg';
     return '';
@@ -908,9 +932,13 @@ function setupArchiveTerminal() {
   });
 
   flowerCard?.addEventListener('click', () => {
-    terminalTriggerEl = flowerCard;
-    state.renderArchiveTerminal?.('experiments', 'EXP-0031');
-    dialog?.showModal();
+    const rec = state.archive?.records?.find((r) => r.id === 'EXP-0106') || {
+      id: 'EXP-0106',
+      title: 'GTA Bop — Dream Trailer',
+      video: 'https://res.cloudinary.com/dq6ylkimk/video/upload/v1795832074/kingvision/videos/GTA_Bop_Dream_Trailer.mp4',
+      type: 'video',
+    };
+    state.openArchiveViewer?.(rec, flowerCard);
   });
 
   document.querySelectorAll('.arch-channel-card').forEach((card) => {
