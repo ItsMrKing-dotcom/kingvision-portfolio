@@ -985,25 +985,55 @@ function setupAccessForm() {
   const form = document.getElementById('accessInquiryForm');
   const statusEl = document.getElementById('accessFormStatus');
   if (!form) return;
+  const submitBtn = form.querySelector('button[type="submit"]');
   const inquirySfx = new Audio('/assets/access/access-inquiry-sfx.mp3');
   inquirySfx.preload = 'auto';
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const name = document.getElementById('inquiryName')?.value.trim() || '';
     const email = document.getElementById('inquiryEmail')?.value.trim() || '';
     const type = document.getElementById('inquiryType')?.value || 'GENERAL INQUIRY';
     const message = document.getElementById('inquiryMessage')?.value.trim() || '';
-    const subject = encodeURIComponent(`[KINGVISION // ${type}] ${name}`);
-    const body = encodeURIComponent(`Name / Alias: ${name}\nEmail: ${email}\nInquiry Type: ${type}\n\n${message}`);
-    if (statusEl) {
-      statusEl.textContent = 'TRANSMITTING SIGNAL...';
-    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = 'TRANSMITTING SIGNAL...';
+
     inquirySfx.currentTime = 0;
     inquirySfx.play().catch(() => {});
-    setTimeout(() => {
-      window.location.href = `mailto:KingVisionHq@gmail.com?subject=${subject}&body=${body}`;
-    }, 350);
+
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/KingVisionHq@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          _replyto: email,
+          inquiry_type: type,
+          _subject: `[KINGVISION // ${type}] ${name}`,
+          message,
+          _captcha: 'false',
+          _template: 'table',
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success !== 'false') {
+        if (statusEl) statusEl.textContent = 'SIGNAL TRANSMITTED ✓';
+        form.reset();
+      } else {
+        throw new Error(data.message || 'Transmission failed');
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.textContent = 'TRANSMISSION FAILED — EMAIL KingVisionHq@gmail.com DIRECTLY';
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 
