@@ -111,7 +111,7 @@
             <span class="subbar-kicker">NOW TRANSMITTING</span>
             <strong id="signalTrackTitle" class="subbar-title">2.02 Radio — Station Identification</strong>
             <span id="signalTrackSub" class="subbar-source">SOURCE / 2.02 RADIO · ASSOCIATED RECORD / 2.02 RADIO</span>
-            <span id="signalQueueCounter" class="subbar-queue">01 OF 30</span>
+            <span id="signalQueueCounter" class="subbar-queue">01 OF 31</span>
           </div>
           <div class="subbar-controls">
             <button id="signalPrev" class="ctrl-btn" type="button" aria-label="Previous transmission" title="Previous">
@@ -130,6 +130,48 @@
           <div id="signalProgressFill" class="player-progress-fill"></div>
         </div>
       </div>
+
+      <article id="signalWrittenFeature" class="written-feature" aria-labelledby="signalWrittenTitle">
+        <div class="written-feature-bar">
+          <span id="signalWrittenKicker" class="written-kicker"><span class="acc-magenta">INTERCEPTED</span> // GIGAS-KNOWS-09</span>
+          <span class="written-bar-rule" aria-hidden="true"></span>
+          <span id="signalWrittenTelemetry" class="written-telemetry">[FREQ: 2.02 MHz] · SECTOR: CITY-01 · <span class="status-monitored">[MONITORED]</span></span>
+        </div>
+
+        <div class="written-feature-grid">
+          <div class="written-feature-copy">
+            <p class="written-sec-label" id="signalWrittenSec">[SEC-01: INTERCEPTED DIALOGUE LOG]</p>
+            <h2 id="signalWrittenTitle" class="written-feature-title">
+              <span class="written-title-prefix">The Hidden Cost of Innovation:</span> Does GIGAS Really know?
+            </h2>
+            <p id="signalWrittenExcerpt" class="written-feature-excerpt">
+              We need to talk about GIGAS. Or do we?? They sell safety and sanctuary, but I always got the vibe that they're not really a name that you would want to say out loud. "Gigas knows." What do they know, and how do they know it?
+            </p>
+            <div id="signalWrittenTags" class="written-tag-row" aria-label="Transmission metadata tags">
+              <span class="written-tag">INTERCEPTED LOG</span>
+              <span class="written-tag">GIGAS</span>
+              <span class="written-tag">THE CITY</span>
+              <span class="written-tag">FIELD RECORD</span>
+              <span class="written-tag">2026</span>
+            </div>
+            <div class="written-feature-actions">
+              <a id="signalWrittenLink" class="written-cta" href="/archive/written/gigas-knows-09/">
+                <span>READ TRANSMISSION</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a class="written-archive-jump" href="#archive" data-jump-written="true">
+                <span>WRITTEN ARCHIVE</span>
+                <svg class="exit-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.6"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <a id="signalWrittenThumbLink" class="written-feature-visual" href="/archive/written/gigas-knows-09/" aria-label="Read The Hidden Cost of Innovation: Does GIGAS Really know?">
+            <img id="signalWrittenThumb" src="/assets/archive/written/gigas-knows-09-dossier.jpg" alt="GIGAS visual dossier — Dorsen Deeds and GIGAS KNOWS evidence collage" width="2000" height="1545" />
+            <span class="written-visual-caption">EXHIBIT // GIGAS-KNOWS-09 · STATUS: INTERCEPTED</span>
+          </a>
+        </div>
+      </article>
 
       <div class="directory-section">
         <div class="directory-header-bar">
@@ -187,8 +229,18 @@
 
     <section id="archive" class="panel" aria-labelledby="archive-title" hidden>
       <h1 id="archive-title" class="sr-only">ARCHIVE — Preserved Signals</h1>
+
+      <div class="archive-division-bar">
+        <div class="archive-division-id">
+          <span class="archive-div-index">01 //</span>
+          <span class="archive-div-name">MOTION ARCHIVE</span>
+          <span class="archive-div-sub">VIDEO TRANSMISSIONS · EPISODES · TERMINAL</span>
+        </div>
+        <a class="archive-div-jump" href="#writtenArchiveSection">WRITTEN ARCHIVE &darr;</a>
+      </div>
+
       <div class="archive-room-stage">
-        <img src="/assets/archive/archive-room-scene.webp" alt="Drift seated beside the KVTV Archive CRT monitor and Archive Terminal" width="1600" height="769" />
+        <img src="/assets/archive/archive-room-scene.webp?v=5" alt="Drift seated beside the KVTV Archive CRT monitor and Archive Terminal" width="1600" height="769" />
         <div id="archiveCrtPreview" class="archive-crt-preview" hidden>
           <div class="crt-preview-media">
             <img id="crtPreviewImg" alt="" hidden />
@@ -208,6 +260,53 @@
         <button id="openArchiveTerminal" class="archive-terminal-hotspot" type="button" aria-haspopup="dialog" aria-controls="archiveTerminal" aria-label="Open Archive Terminal">
           <span class="hotspot-hint">OPEN TERMINAL &gt;_</span>
         </button>
+      </div>
+
+      <div class="archive-channels-section" aria-labelledby="archiveChannelsHeading">
+        <div class="archive-featured-bar">
+          <span id="archiveChannelsHeading" class="arch-eyebrow"><span class="acc-cyan">ARCHIVE</span> / SERIES CHANNELS</span>
+        </div>
+        <div class="archive-channels-grid">
+          <button class="arch-channel-card" type="button" data-channel-cat="records" data-channel-group="CITY WATCH" aria-haspopup="dialog" aria-controls="archiveTerminal">
+            <div class="arch-channel-art">
+              <img src="/assets/archive/shows/show-city-watch.jpg" alt="City Watch show badge collage" loading="lazy" />
+            </div>
+            <div class="arch-channel-meta">
+              <span class="arch-card-code">CH-01 · SERIES</span>
+              <strong>CITY WATCH</strong>
+            </div>
+          </button>
+
+          <button class="arch-channel-card" type="button" data-channel-cat="projects" data-channel-group="YEAR_YOU" aria-haspopup="dialog" aria-controls="archiveTerminal">
+            <div class="arch-channel-art">
+              <img src="/assets/archive/shows/show-year-you.jpg" alt="YEAR/YOU A KingVision Original poster" loading="lazy" />
+            </div>
+            <div class="arch-channel-meta">
+              <span class="arch-card-code">CH-02 · ORIGINAL</span>
+              <strong>YEAR/YOU</strong>
+            </div>
+          </button>
+
+          <button class="arch-channel-card" type="button" data-channel-cat="projects" data-channel-group="BOP" aria-haspopup="dialog" aria-controls="archiveTerminal">
+            <div class="arch-channel-art">
+              <img src="/assets/archive/shows/show-bopcorn.png" alt="BopCorn series logo" loading="lazy" />
+            </div>
+            <div class="arch-channel-meta">
+              <span class="arch-card-code">CH-03 · SERIES</span>
+              <strong>BOPCORN</strong>
+            </div>
+          </button>
+
+          <button class="arch-channel-card" type="button" data-channel-cat="projects" data-channel-group="FOUND TAPES" aria-haspopup="dialog" aria-controls="archiveTerminal">
+            <div class="arch-channel-art">
+              <img src="/assets/archive/shows/show-found-tapes.jpg" alt="Found Tapes From The KingVision Archive" loading="lazy" />
+            </div>
+            <div class="arch-channel-meta">
+              <span class="arch-card-code">CH-04 · SERIES</span>
+              <strong>FOUND TAPES</strong>
+            </div>
+          </button>
+        </div>
       </div>
 
       <div class="archive-featured-section">
@@ -251,6 +350,42 @@
             </div>
             <svg class="exit-arrow acc-cyan" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.6"/></svg>
           </button>
+        </div>
+      </div>
+
+      <div id="writtenArchiveSection" class="written-archive-section" aria-labelledby="writtenArchiveHeading">
+        <div class="archive-division-bar archive-division-bar--written">
+          <div class="archive-division-id">
+            <span class="archive-div-index acc-cyan">02 //</span>
+            <h2 id="writtenArchiveHeading" class="archive-div-name">WRITTEN ARCHIVE</h2>
+            <span class="archive-div-sub">INTERCEPTED LOGS · LORE DOCUMENTS · RECOVERED RECORDS</span>
+          </div>
+          <span id="writtenArchiveCount" class="written-archive-count">01 RECORD</span>
+        </div>
+
+        <div id="writtenArchiveFilters" class="written-filter-bar" role="group" aria-label="Filter written transmissions by tag"></div>
+
+        <div id="writtenArchiveList" class="written-archive-list">
+          <a class="written-record-row" href="/archive/written/gigas-knows-09/">
+            <div class="written-row-meta">
+              <span class="written-row-id">GIGAS-KNOWS-09</span>
+              <span class="written-row-badge">FEATURED IN SIGNAL</span>
+              <span class="written-row-date">2026-11-15 · CITY-01</span>
+            </div>
+            <div class="written-row-main">
+              <strong>The Hidden Cost of Innovation: Does GIGAS Really know?</strong>
+              <p>We need to talk about GIGAS. Or do we?? They sell safety and sanctuary, but I always got the vibe that they're not really a name that you would want to say out loud.</p>
+              <div class="written-tag-row">
+                <span class="written-tag">INTERCEPTED LOG</span>
+                <span class="written-tag">GIGAS</span>
+                <span class="written-tag">THE CITY</span>
+                <span class="written-tag">FIELD RECORD</span>
+                <span class="written-tag">TRANSMISSION NOTES</span>
+                <span class="written-tag">2026</span>
+              </div>
+            </div>
+            <span class="written-row-cta">READ TRANSMISSION &rarr;</span>
+          </a>
         </div>
       </div>
     </section>
@@ -370,10 +505,21 @@
   <dialog id="stationDialog" class="archive-video-dialog" aria-labelledby="stationTitle">
     <div class="dialog-bar">
       <span id="stationTitle">KVTV / STATION IDENTIFICATION</span>
-      <button id="closeStationId" type="button" aria-label="Close video viewer">CLOSE <span aria-hidden="true">×</span></button>
+      <div class="dialog-bar-actions">
+        <button id="shareStationVideo" class="dialog-share-btn" type="button" aria-label="Share video link">SHARE</button>
+        <button id="closeStationId" type="button" aria-label="Close video viewer">CLOSE <span aria-hidden="true">×</span></button>
+      </div>
     </div>
     <div class="viewer-stage">
       <video id="archiveViewerVideo" controls playsinline preload="metadata" src="https://res.cloudinary.com/dq6ylkimk/video/upload/KVTV_station_ID_animation_design_202608082219_ll7akz.mp4"></video>
+      <iframe id="archiveViewerEmbed" class="viewer-embed" title="KingVision Archive Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
+    </div>
+    <div class="viewer-controls" aria-label="Video playback controls">
+      <button id="viewerPlayPause" class="viewer-btn viewer-btn--primary" type="button" aria-label="Play or pause video">PAUSE</button>
+      <input id="viewerScrub" class="viewer-scrub" type="range" min="0" max="1000" value="0" aria-label="Seek video timeline" />
+      <span id="viewerTime" class="viewer-time">00:00 / 00:00</span>
+      <button id="viewerMute" class="viewer-btn" type="button" aria-label="Mute or unmute video">MUTE</button>
+      <button id="viewerFullscreen" class="viewer-btn" type="button" aria-label="Toggle fullscreen">FULL</button>
     </div>
   </dialog>
   <noscript><style>.panel[hidden]{display:block!important}</style><p class="noscript">Direct media links are available in ACCESS. Enable JavaScript to use the archive terminal and video player.</p></noscript>

@@ -13,6 +13,7 @@ async function loadContent() {
     if (!response.ok) throw new Error(`Content request failed: ${response.status}`);
     state.content = await response.json();
     renderArchive();
+    renderWrittenTransmissions();
     setupSignalPlayer();
   } catch (error) {
     console.warn('Could not load content.json', error);
@@ -46,6 +47,7 @@ function renderArchive() {
     categories,
     records,
     activeCategory: state.archive?.activeCategory || categories[0]?.id || 'records',
+    activeGroupFilter: state.archive?.activeGroupFilter || '',
     selectedRecord: state.archive?.selectedRecord || null,
   };
 
@@ -62,6 +64,7 @@ function renderArchive() {
       btn.innerHTML = `<span>${cat.label}</span><span class="terminal-cat-count">(${catCount})</span>`;
       btn.addEventListener('click', () => {
         state.archive.activeCategory = cat.id;
+        state.archive.activeGroupFilter = '';
         renderCategoryTabs();
         renderRecordList();
       });
@@ -72,6 +75,7 @@ function renderArchive() {
           const next = (idx + dir + categories.length) % categories.length;
           const nextCat = categories[next];
           state.archive.activeCategory = nextCat.id;
+          state.archive.activeGroupFilter = '';
           renderCategoryTabs();
           renderRecordList();
           catContainer.children[next]?.focus();
@@ -83,14 +87,28 @@ function renderArchive() {
 
   function renderRecordList() {
     const activeCat = categories.find((c) => c.id === state.archive.activeCategory);
-    const items = records.filter((r) => r.category === state.archive.activeCategory);
+    const groupFilter = (state.archive.activeGroupFilter || '').toUpperCase();
+    const items = records.filter((r) => {
+      if (r.category !== state.archive.activeCategory) return false;
+      if (!groupFilter) return true;
+      return (r.group || '').toUpperCase().includes(groupFilter);
+    });
     if (promptEl) {
-      promptEl.textContent = `> ${activeCat?.label || 'ARCHIVE'} // ${activeCat?.description || ''}`;
+      promptEl.textContent = groupFilter
+        ? `> ${activeCat?.label || 'ARCHIVE'} // SERIES: ${groupFilter}`
+        : `> ${activeCat?.label || 'ARCHIVE'} // ${activeCat?.description || ''}`;
     }
     if (countEl) {
       countEl.textContent = `${items.length} RECORDS`;
     }
     links.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'terminal-prompt';
+      empty.textContent = '> NO TAPES INDEXED YET — STANDING BY FOR TRANSMISSION.';
+      links.appendChild(empty);
+      return;
+    }
     items.forEach((item, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -128,8 +146,9 @@ function renderArchive() {
     });
   }
 
-  state.renderArchiveTerminal = (categoryId, highlightId) => {
+  state.renderArchiveTerminal = (categoryId, highlightId, groupFilter = '') => {
     if (categoryId) state.archive.activeCategory = categoryId;
+    state.archive.activeGroupFilter = groupFilter || '';
     if (highlightId) {
       state.archive.selectedRecord = records.find((r) => r.id === highlightId) || state.archive.selectedRecord;
     }
@@ -139,6 +158,158 @@ function renderArchive() {
 
   renderCategoryTabs();
   renderRecordList();
+
+  const deepRecordId = getRecordParamFromHash();
+  if (deepRecordId && sectionFromHash() === 'archive') {
+    const match = records.find((r) => r.id === deepRecordId);
+    if (match && match.type === 'video' && (match.video || match.embedUrl)) {
+      state.openArchiveViewer?.(match, document.getElementById('openArchiveTerminal'), { autoplay: false });
+    }
+  }
+}
+
+function renderWrittenTransmissions() {
+  const written = state.content?.written;
+  const entries = written?.entries || [];
+  if (!entries.length) return;
+
+  const featured = entries.find((e) => e.id === written.featuredId) || entries[0];
+
+  // 1. Hydrate SIGNAL featured written transmission (supports automatic rotation)
+  const kickerEl = document.getElementById('signalWrittenKicker');
+  const telEl = document.getElementById('signalWrittenTelemetry');
+  const secEl = document.getElementById('signalWrittenSec');
+  const titleEl = document.getElementById('signalWrittenTitle');
+  const excerptEl = document.getElementById('signalWrittenExcerpt');
+  const tagsEl = document.getElementById('signalWrittenTags');
+  const linkEl = document.getElementById('signalWrittenLink');
+  const thumbLinkEl = document.getElementById('signalWrittenThumbLink');
+  const thumbEl = document.getElementById('signalWrittenThumb');
+
+  if (kickerEl) {
+    kickerEl.innerHTML = `<span class="acc-magenta">INTERCEPTED</span> // ${featured.id}`;
+  }
+  if (telEl) {
+    telEl.innerHTML = `[FREQ: ${featured.frequency}] · SECTOR: ${featured.sector} · <span class="status-monitored">${featured.closingMonitor || '[MONITORED]'}</span>`;
+  }
+  if (secEl) secEl.textContent = featured.sectionLabel || '';
+  if (titleEl) {
+    if (featured.titlePrefix && featured.titleMain) {
+      titleEl.innerHTML = `<span class="written-title-prefix">${featured.titlePrefix}</span> ${featured.titleMain}`;
+    } else {
+      titleEl.textContent = featured.title;
+    }
+  }
+  if (excerptEl) excerptEl.textContent = featured.excerpt;
+  if (linkEl) linkEl.href = featured.url;
+  if (thumbLinkEl) {
+    thumbLinkEl.href = featured.url;
+    thumbLinkEl.setAttribute('aria-label', `Read ${featured.title}`);
+  }
+  if (thumbEl && featured.image) thumbEl.src = featured.image;
+  if (tagsEl && Array.isArray(featured.tags)) {
+    tagsEl.replaceChildren();
+    featured.tags.forEach((tag) => {
+      const span = document.createElement('span');
+      span.className = 'written-tag';
+      span.textContent = tag;
+      tagsEl.appendChild(span);
+    });
+  }
+
+  // 2. Render ARCHIVE -> WRITTEN ARCHIVE (preserves all older & featured entries)
+  const filterBar = document.getElementById('writtenArchiveFilters');
+  const listEl = document.getElementById('writtenArchiveList');
+  const countEl = document.getElementById('writtenArchiveCount');
+  if (!listEl) return;
+
+  const allTags = ['ALL', ...Array.from(new Set(entries.flatMap((e) => e.tags || [])))];
+  let activeTag = 'ALL';
+
+  function renderList() {
+    const visible = activeTag === 'ALL' ? entries : entries.filter((e) => (e.tags || []).includes(activeTag));
+    if (countEl) {
+      countEl.textContent = `${String(visible.length).padStart(2, '0')} ${visible.length === 1 ? 'RECORD' : 'RECORDS'}`;
+    }
+    listEl.replaceChildren();
+    visible.forEach((entry) => {
+      const row = document.createElement('a');
+      row.className = 'written-record-row';
+      row.href = entry.url;
+
+      const meta = document.createElement('div');
+      meta.className = 'written-row-meta';
+      const idEl = document.createElement('span');
+      idEl.className = 'written-row-id';
+      idEl.textContent = entry.id;
+      meta.appendChild(idEl);
+
+      if (entry.id === featured.id) {
+        const badge = document.createElement('span');
+        badge.className = 'written-row-badge';
+        badge.textContent = 'FEATURED IN SIGNAL';
+        meta.appendChild(badge);
+      }
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'written-row-date';
+      const shortDate = (entry.timestamp || '').slice(0, 10);
+      dateEl.textContent = `${shortDate} · ${entry.sector || 'CITY-01'}`;
+      meta.appendChild(dateEl);
+
+      const main = document.createElement('div');
+      main.className = 'written-row-main';
+      const h = document.createElement('strong');
+      h.textContent = entry.title;
+      const p = document.createElement('p');
+      p.textContent = entry.excerpt;
+      const tagRow = document.createElement('div');
+      tagRow.className = 'written-tag-row';
+      (entry.tags || []).forEach((t) => {
+        const s = document.createElement('span');
+        s.className = 'written-tag';
+        s.textContent = t;
+        tagRow.appendChild(s);
+      });
+      main.append(h, p, tagRow);
+
+      const cta = document.createElement('span');
+      cta.className = 'written-row-cta';
+      cta.textContent = 'READ TRANSMISSION →';
+
+      row.append(meta, main, cta);
+      listEl.appendChild(row);
+    });
+  }
+
+  if (filterBar) {
+    filterBar.replaceChildren();
+    allTags.forEach((tag) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `written-filter-btn${tag === activeTag ? ' is-active' : ''}`;
+      btn.textContent = tag;
+      btn.addEventListener('click', () => {
+        activeTag = tag;
+        filterBar.querySelectorAll('.written-filter-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.textContent === activeTag);
+        });
+        renderList();
+      });
+      filterBar.appendChild(btn);
+    });
+  }
+
+  renderList();
+
+  // Smooth jump from SIGNAL "WRITTEN ARCHIVE" button straight to the Written Archive section
+  document.querySelectorAll('[data-jump-written="true"]').forEach((el) => {
+    el.addEventListener('click', () => {
+      setTimeout(() => {
+        document.getElementById('writtenArchiveSection')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    });
+  });
 }
 
 function setupSignalPlayer() {
@@ -431,8 +602,36 @@ function setupSignalPlayer() {
 }
 
 function sectionFromHash() {
-  const id = location.hash.slice(1);
-  return ['signal', 'archive', 'access'].includes(id) ? id : 'signal';
+  const raw = location.hash.slice(1).split('?')[0];
+  return ['signal', 'archive', 'access'].includes(raw) ? raw : 'signal';
+}
+
+function getRecordParamFromHash() {
+  const qIndex = location.hash.indexOf('?');
+  if (qIndex === -1) return null;
+  return new URLSearchParams(location.hash.slice(qIndex + 1)).get('record');
+}
+
+async function shareTransmissionUrl(title, url, btnEl) {
+  const orig = btnEl?.textContent || 'SHARE';
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return;
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      if (btnEl) {
+        btnEl.textContent = 'LINK COPIED';
+        setTimeout(() => { btnEl.textContent = orig; }, 1800);
+      }
+      return;
+    }
+  } catch {}
+  if (btnEl) {
+    btnEl.textContent = 'LINK COPIED';
+    setTimeout(() => { btnEl.textContent = orig; }, 1800);
+  }
 }
 
 function showSection(id, { focus = false } = {}) {
@@ -465,30 +664,132 @@ function setupStationId() {
   const dialog = document.getElementById('stationDialog');
   const titleEl = document.getElementById('stationTitle');
   const close = document.getElementById('closeStationId');
+  const shareBtn = document.getElementById('shareStationVideo');
   const video = document.getElementById('archiveViewerVideo');
+  const embed = document.getElementById('archiveViewerEmbed');
+  const controlsBar = dialog?.querySelector('.viewer-controls');
+  const playPauseBtn = document.getElementById('viewerPlayPause');
+  const scrubEl = document.getElementById('viewerScrub');
+  const timeEl = document.getElementById('viewerTime');
+  const muteBtn = document.getElementById('viewerMute');
+  const fullBtn = document.getElementById('viewerFullscreen');
   if (!dialog || !close || !video) return;
 
   let returnFocusEl = null;
+  let activeRecord = null;
+  let isScrubbing = false;
 
-  state.openArchiveViewer = (record, triggerEl) => {
-    if (!record?.video) return;
+  function syncViewerControls() {
+    if (playPauseBtn) {
+      playPauseBtn.textContent = video.paused ? 'PLAY' : 'PAUSE';
+      playPauseBtn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    }
+    if (muteBtn) {
+      muteBtn.textContent = video.muted ? 'UNMUTE' : 'MUTE';
+    }
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    const cur = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+    if (timeEl) {
+      timeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+    }
+    if (scrubEl && !isScrubbing) {
+      scrubEl.value = dur > 0 ? String(Math.round((cur / dur) * 1000)) : '0';
+    }
+  }
+
+  state.openArchiveViewer = (record, triggerEl, { autoplay = true } = {}) => {
+    if (!record?.video && !record?.embedUrl) return;
+    activeRecord = record;
     returnFocusEl = triggerEl || document.activeElement;
     if (titleEl) {
       titleEl.textContent = `${record.id} // ${record.title}`;
     }
+    if (record.embedUrl && embed) {
+      video.pause();
+      video.hidden = true;
+      if (controlsBar) controlsBar.hidden = true;
+      embed.src = record.embedUrl + (autoplay ? '?autoplay=1&rel=0' : '?rel=0');
+      embed.hidden = false;
+      dialog.showModal();
+      return;
+    }
+    if (embed) {
+      embed.hidden = true;
+      embed.removeAttribute('src');
+    }
+    video.hidden = false;
+    if (controlsBar) controlsBar.hidden = false;
     const nextSrc = encodeMediaUrl(record.video);
     if (video.getAttribute('src') !== nextSrc) {
       video.src = nextSrc;
       video.load();
     }
     dialog.showModal();
-    video.play().catch(() => {});
+    syncViewerControls();
+    if (autoplay) {
+      video.play().catch(() => {});
+    }
   };
+
+  playPauseBtn?.addEventListener('click', () => {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+    syncViewerControls();
+  });
+
+  muteBtn?.addEventListener('click', () => {
+    video.muted = !video.muted;
+    syncViewerControls();
+  });
+
+  fullBtn?.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else if (video.requestFullscreen) {
+      video.requestFullscreen().catch(() => {});
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  });
+
+  scrubEl?.addEventListener('input', () => {
+    isScrubbing = true;
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    if (dur > 0 && timeEl) {
+      timeEl.textContent = `${formatTime((Number(scrubEl.value) / 1000) * dur)} / ${formatTime(dur)}`;
+    }
+  });
+  scrubEl?.addEventListener('change', () => {
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    if (dur > 0) {
+      video.currentTime = (Number(scrubEl.value) / 1000) * dur;
+    }
+    isScrubbing = false;
+    syncViewerControls();
+  });
+
+  shareBtn?.addEventListener('click', () => {
+    const id = activeRecord?.id || 'REC-1847';
+    const title = activeRecord ? `${activeRecord.title} — KingVision Archive` : 'KingVision Archive';
+    const shareUrl = `${window.location.origin}/#archive?record=${encodeURIComponent(id)}`;
+    shareTransmissionUrl(title, shareUrl, shareBtn);
+  });
+
+  video.addEventListener('play', syncViewerControls);
+  video.addEventListener('pause', syncViewerControls);
+  video.addEventListener('loadedmetadata', syncViewerControls);
+  video.addEventListener('timeupdate', syncViewerControls);
+  video.addEventListener('volumechange', syncViewerControls);
 
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     video.pause();
     video.currentTime = 0;
+    if (embed) {
+      embed.hidden = true;
+      embed.removeAttribute('src');
+    }
+    syncViewerControls();
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus({ preventScroll: true });
       returnFocusEl = null;
@@ -517,14 +818,25 @@ function setupArchiveTerminal() {
 
   let terminalTriggerEl = open;
 
+  function getSeriesThumb(record) {
+    if (record.thumbnail) return record.thumbnail;
+    const g = (record.group || '').toUpperCase();
+    if (g.includes('CITY WATCH')) return '/assets/archive/shows/show-city-watch.jpg';
+    if (g.includes('YEAR_YOU')) return '/assets/archive/shows/show-year-you.jpg';
+    if (g.includes('BOP')) return '/assets/archive/shows/show-bopcorn.png';
+    if (g.includes('FOUND TAPES')) return '/assets/archive/shows/show-found-tapes.jpg';
+    return '';
+  }
+
   function updateCrtPreview(record) {
     if (!crtWrap || !record) return;
     state.archive.selectedRecord = record;
     if (crtCode) crtCode.textContent = record.id;
     if (crtTitle) crtTitle.textContent = record.title;
 
-    if (record.thumbnail && crtImg) {
-      crtImg.src = record.thumbnail;
+    const thumbUrl = getSeriesThumb(record);
+    if (thumbUrl && crtImg) {
+      crtImg.src = thumbUrl;
       crtImg.alt = record.title;
       crtImg.hidden = false;
       if (crtVideo) {
@@ -541,14 +853,14 @@ function setupArchiveTerminal() {
     }
 
     if (crtPlayBtn) {
-      crtPlayBtn.hidden = record.type !== 'video' || !record.video;
+      crtPlayBtn.hidden = record.type !== 'video' || (!record.video && !record.embedUrl);
     }
     crtWrap.hidden = false;
   }
 
   crtPlayBtn?.addEventListener('click', () => {
     const rec = state.archive?.selectedRecord;
-    if (rec?.video) state.openArchiveViewer?.(rec, crtPlayBtn);
+    if (rec?.video || rec?.embedUrl) state.openArchiveViewer?.(rec, crtPlayBtn);
   });
 
   crtClearBtn?.addEventListener('click', () => {
@@ -562,7 +874,7 @@ function setupArchiveTerminal() {
   state.onArchiveRecordSelect = (record, triggerEl) => {
     const isMobile = window.matchMedia('(max-width: 680px)').matches;
     if (isMobile) {
-      if (record.type === 'video' && record.video) {
+      if (record.type === 'video' && (record.video || record.embedUrl)) {
         dialog?.close();
         state.openArchiveViewer?.(record, open);
       } else {
@@ -599,6 +911,16 @@ function setupArchiveTerminal() {
     terminalTriggerEl = flowerCard;
     state.renderArchiveTerminal?.('experiments', 'EXP-0031');
     dialog?.showModal();
+  });
+
+  document.querySelectorAll('.arch-channel-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      terminalTriggerEl = card;
+      const cat = card.dataset.channelCat || 'records';
+      const group = card.dataset.channelGroup || '';
+      state.renderArchiveTerminal?.(cat, null, group);
+      dialog?.showModal();
+    });
   });
 
   if (!dialog || !open || !close) return;
