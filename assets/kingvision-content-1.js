@@ -986,7 +986,7 @@ function setupAccessForm() {
   const statusEl = document.getElementById('accessFormStatus');
   if (!form) return;
   const submitBtn = form.querySelector('button[type="submit"]');
-  const inquirySfx = new Audio('/assets/access/access-inquiry-sfx.mp3');
+  const inquirySfx = new Audio('/assets/access/access-inquiry-sfx.mp3?v=2');
   inquirySfx.preload = 'auto';
 
   form.addEventListener('submit', async (event) => {
