@@ -1037,10 +1037,99 @@ function setupAccessForm() {
   });
 }
 
+function setupColdOpen() {
+  const overlay = document.getElementById('kvColdOpen');
+  const video = document.getElementById('coldOpenVideo');
+  const muteBtn = document.getElementById('coldOpenMute');
+  const skipBtn = document.getElementById('coldOpenSkip');
+  const replayBtn = document.getElementById('replayColdOpen');
+  const timerEl = document.getElementById('coldOpenTimer');
+  const barEl = document.getElementById('coldOpenBar');
+  if (!overlay || !video) return;
+
+  const SEEN_KEY = 'kv_night_truck_intro_seen';
+  let closing = false;
+
+  const fmt = (sec) => {
+    const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+    return `00:${String(s).padStart(2, '0')}`;
+  };
+
+  const syncMuteLabel = () => {
+    if (!muteBtn) return;
+    muteBtn.setAttribute('aria-pressed', String(video.muted));
+    muteBtn.textContent = video.muted ? 'UNMUTE AUDIO' : 'MUTE AUDIO';
+  };
+
+  const closeIntro = () => {
+    if (closing || overlay.hidden) return;
+    closing = true;
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch {}
+    overlay.classList.add('is-leaving');
+    video.pause();
+    window.setTimeout(() => {
+      overlay.hidden = true;
+      overlay.classList.remove('is-leaving');
+      closing = false;
+    }, 450);
+  };
+
+  const openIntro = ({ withSound = false } = {}) => {
+    closing = false;
+    // Pause background radio if playing so audio tracks don't clash
+    const radioAudio = document.getElementById('signalAudio');
+    if (radioAudio && !radioAudio.paused) radioAudio.pause();
+
+    video.currentTime = 0;
+    video.muted = !withSound;
+    syncMuteLabel();
+    if (barEl) barEl.style.width = '0%';
+    overlay.classList.remove('is-leaving');
+    overlay.hidden = false;
+    video.play().catch(() => {
+      // If unmuted autoplay was blocked, fall back to muted play
+      video.muted = true;
+      syncMuteLabel();
+      video.play().catch(() => closeIntro());
+    });
+  };
+
+  video.addEventListener('timeupdate', () => {
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 15;
+    if (timerEl) timerEl.textContent = `${fmt(video.currentTime)} / ${fmt(dur)}`;
+    if (barEl) barEl.style.width = `${Math.min(100, (video.currentTime / dur) * 100)}%`;
+  });
+
+  video.addEventListener('ended', closeIntro);
+  video.addEventListener('error', closeIntro);
+
+  muteBtn?.addEventListener('click', () => {
+    video.muted = !video.muted;
+    syncMuteLabel();
+  });
+
+  skipBtn?.addEventListener('click', closeIntro);
+  replayBtn?.addEventListener('click', () => openIntro({ withSound: true }));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !overlay.hidden) closeIntro();
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let alreadySeen = false;
+  try { alreadySeen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch {}
+
+  if (!alreadySeen && !reducedMotion && !params.has('watch')) {
+    openIntro({ withSound: false });
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   loadContent();
   setupNavigation();
   setupStationId();
   setupArchiveTerminal();
   setupAccessForm();
+  setupColdOpen();
 });

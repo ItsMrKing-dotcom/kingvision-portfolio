@@ -3,30 +3,79 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KingVision | Signal Archive</title>
-  <meta name="description" content="KingVision is an ongoing cultural broadcast: transmissions, preserved signals, and access points." />
+  <title>KingVision — Creative Studio, Film, Music &amp; Signal Archive | Jeremy King</title>
+  <meta name="description" content="KingVision (KVTV) is the independent creative studio and signal archive of Jeremy King — original short films, animation, 2.02 Radio music transmissions, visual worlds, and media productions." />
+  <meta name="keywords" content="KingVision, KingVisionHQ, KVTV, Jeremy King, independent film, animation, 2.02 Radio, creative studio, visual archive, music transmissions" />
+  <meta name="author" content="Jeremy King" />
   <meta name="theme-color" content="#050708" />
   <link rel="canonical" href="https://kingvision.vercel.app/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="KingVision | Signal Archive" />
-  <meta property="og:description" content="An ongoing cultural broadcast. Signal, archive, and access." />
+  <meta property="og:site_name" content="KingVision" />
+  <meta property="og:title" content="KingVision — Creative Studio, Film, Music &amp; Signal Archive" />
+  <meta property="og:description" content="Independent creative studio and cultural broadcast by Jeremy King. Original short films, 2.02 Radio music, visual worlds, and archive transmissions." />
   <meta property="og:image" content="https://res.cloudinary.com/dq6ylkimk/image/upload/KV_Static_Banner_kmcxk4.png" />
   <meta property="og:url" content="https://kingvision.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="KingVision | Signal Archive" />
-  <meta name="twitter:description" content="An ongoing cultural broadcast. Signal, archive, and access." />
+  <meta name="twitter:site" content="@KingVisionHQ" />
+  <meta name="twitter:creator" content="@KingVisionHQ" />
+  <meta name="twitter:title" content="KingVision — Creative Studio, Film, Music &amp; Signal Archive" />
+  <meta name="twitter:description" content="Independent creative studio and cultural broadcast by Jeremy King. Original short films, 2.02 Radio music, and visual archive." />
   <meta name="twitter:image" content="https://res.cloudinary.com/dq6ylkimk/image/upload/KV_Static_Banner_kmcxk4.png" />
   <link rel="icon" href="https://res.cloudinary.com/dq6ylkimk/image/upload/KVTV_Transparent_Logo_zep0na.png" type="image/png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "KingVision",
-    "url": "https://kingvision.vercel.app/",
-    "logo": "https://res.cloudinary.com/dq6ylkimk/image/upload/KVTV_Transparent_Logo_zep0na.png",
-    "image": "https://res.cloudinary.com/dq6ylkimk/image/upload/KV_Static_Banner_kmcxk4.png",
-    "description": "An ongoing cultural broadcast preserving transmissions and visual records.",
-    "email": "KingVisionHq@gmail.com"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://kingvision.vercel.app/#organization",
+        "name": "KingVision",
+        "alternateName": ["KingVisionHQ", "KVTV"],
+        "url": "https://kingvision.vercel.app/",
+        "logo": "https://res.cloudinary.com/dq6ylkimk/image/upload/KVTV_Transparent_Logo_zep0na.png",
+        "image": "https://res.cloudinary.com/dq6ylkimk/image/upload/KV_Static_Banner_kmcxk4.png",
+        "description": "Independent creative studio and ongoing cultural broadcast by Jeremy King — preserving original films, animation, 2.02 Radio music transmissions, and visual records.",
+        "email": "KingVisionHq@gmail.com",
+        "founder": { "@id": "https://kingvision.vercel.app/#founder" },
+        "sameAs": [
+          "https://www.youtube.com/@KingVisionHQ",
+          "https://www.instagram.com/kingvisionhq/",
+          "https://x.com/KingVisionHQ",
+          "https://linktr.ee/kingvisionhq"
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://kingvision.vercel.app/#founder",
+        "name": "Jeremy King",
+        "jobTitle": "Founder & Creative Director",
+        "worksFor": { "@id": "https://kingvision.vercel.app/#organization" },
+        "url": "https://kingvision.vercel.app/",
+        "sameAs": [
+          "https://www.youtube.com/@KingVisionHQ",
+          "https://www.instagram.com/kingvisionhq/",
+          "https://x.com/KingVisionHQ",
+          "https://linktr.ee/kingvisionhq"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://kingvision.vercel.app/#website",
+        "name": "KingVision",
+        "url": "https://kingvision.vercel.app/",
+        "publisher": { "@id": "https://kingvision.vercel.app/#organization" }
+      },
+      {
+        "@type": "VideoObject",
+        "name": "KingVision: Night Truck Intro",
+        "description": "15-second KVTV cyberpunk cold-open intro reel for the KingVision portfolio and signal archive.",
+        "thumbnailUrl": "https://kingvision.vercel.app/assets/video/night-truck-intro-poster.webp",
+        "contentUrl": "https://kingvision.vercel.app/assets/video/night-truck-intro.mp4",
+        "uploadDate": "2026-11-29T00:00:00-05:00",
+        "duration": "PT15S",
+        "publisher": { "@id": "https://kingvision.vercel.app/#organization" }
+      }
+    ]
   }
   </script>
   <link rel="stylesheet" href="/assets/kingvision-content-1.css" />
@@ -59,10 +108,16 @@
           <h1 id="signal-title">KINGVISION</h1>
           <p class="hero-subhead">AN ONGOING CULTURAL BROADCAST</p>
           <p class="hero-lede">Original transmissions. Independent productions. Stories, worlds, and signals.</p>
-          <div class="hero-status-pill" id="signalHeroPill">
-            <span class="pill-state" id="signalOnAirBadge"><span class="on-air-dot" aria-hidden="true"></span>PRERECORDED</span>
-            <span class="pill-sep" aria-hidden="true">/</span>
-            <span class="pill-freq">2.02 RADIO // THE NIGHT FREQUENCY</span>
+          <div class="hero-status-row">
+            <div class="hero-status-pill" id="signalHeroPill">
+              <span class="pill-state" id="signalOnAirBadge"><span class="on-air-dot" aria-hidden="true"></span>PRERECORDED</span>
+              <span class="pill-sep" aria-hidden="true">/</span>
+              <span class="pill-freq">2.02 RADIO // THE NIGHT FREQUENCY</span>
+            </div>
+            <button id="replayColdOpen" class="hero-intro-btn" type="button" aria-label="Play Night Truck intro video">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <span>PLAY INTRO</span>
+            </button>
           </div>
         </div>
       </div>
@@ -526,6 +581,30 @@
       <button id="viewerFullscreen" class="viewer-btn" type="button" aria-label="Toggle fullscreen">FULL</button>
     </div>
   </dialog>
+  <div id="kvColdOpen" class="cold-open" role="dialog" aria-modal="true" aria-label="KingVision Night Truck Intro" hidden>
+    <video
+      id="coldOpenVideo"
+      class="cold-open-video"
+      src="/assets/video/night-truck-intro.mp4"
+      poster="/assets/video/night-truck-intro-poster.webp"
+      playsinline
+      muted
+      preload="auto"
+    ></video>
+    <div class="cold-open-hud">
+      <div class="cold-open-tag">
+        <span class="cold-open-dot" aria-hidden="true"></span>
+        <span>KVTV // NIGHT TRUCK INTRO</span>
+        <span id="coldOpenTimer" class="cold-open-timer">00:00 / 00:15</span>
+      </div>
+      <div class="cold-open-actions">
+        <button id="coldOpenMute" class="cold-open-btn cold-open-btn--audio" type="button" aria-pressed="true">UNMUTE AUDIO</button>
+        <button id="coldOpenSkip" class="cold-open-btn cold-open-btn--skip" type="button">SKIP INTRO →</button>
+      </div>
+    </div>
+    <div class="cold-open-progress" aria-hidden="true"><span id="coldOpenBar"></span></div>
+  </div>
+
   <noscript><style>.panel[hidden]{display:block!important}</style><p class="noscript">Direct media links are available in ACCESS. Enable JavaScript to use the archive terminal and video player.</p></noscript>
   <script src="/assets/kingvision-content-1.js"></script>
 </body>
