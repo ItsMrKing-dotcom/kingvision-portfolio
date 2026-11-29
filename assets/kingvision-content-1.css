@@ -2576,3 +2576,118 @@ dialog video { display: block; width: 100%; max-height: 70dvh; background: #000;
   transition: width .12s linear;
 }
 
+/* ==========================================================================
+   RETROFUTURISM MOTION — CRT PHOSPHOR GLOW, SIGNAL-LOCK & SCROLL REVEALS
+   ========================================================================== */
+.crt-cursor-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity .45s ease;
+  background:
+    radial-gradient(
+      520px circle at var(--cursor-x, 50vw) var(--cursor-y, 40vh),
+      rgba(0, 229, 255, .10) 0%,
+      rgba(255, 45, 149, .045) 38%,
+      rgba(5, 7, 8, 0) 72%
+    );
+  will-change: background, opacity;
+}
+
+.crt-cursor-glow.is-active {
+  opacity: 1;
+}
+
+.panel:not([hidden]) {
+  animation: kvSignalLock .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes kvSignalLock {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: brightness(1);
+  }
+}
+
+.signal-hero-media img {
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  transform: translate3d(var(--hero-px, 0px), var(--hero-py, 0px), 0) scale(1.02);
+  will-change: transform;
+}
+
+.rf-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity .46s cubic-bezier(.22, 1, .36, 1) var(--rf-delay, 0ms),
+    transform .46s cubic-bezier(.22, 1, .36, 1) var(--rf-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.rf-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.arch-featured-card,
+.arch-channel-card,
+.access-dest-row {
+  position: relative;
+}
+
+.arch-featured-card::after,
+.arch-channel-card::after,
+.access-dest-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 229, 255, .13) 0%,
+    rgba(255, 45, 149, .06) 45%,
+    transparent 75%
+  );
+}
+
+.arch-featured-card:hover::after,
+.arch-channel-card:hover::after,
+.access-dest-row:hover::after {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .crt-cursor-glow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-cursor-glow {
+    display: none;
+  }
+  .panel:not([hidden]) {
+    animation: none;
+  }
+  .rf-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .signal-hero-media img {
+    transform: none;
+    transition: none;
+  }
+}
+
+

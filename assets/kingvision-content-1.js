@@ -1125,6 +1125,107 @@ function setupColdOpen() {
   }
 }
 
+function setupRetrofuturismMotion() {
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia?.('(pointer: fine)').matches;
+  if (reducedMotion) return;
+
+  // 1. Ambient CRT phosphor cursor glow + subtle hero parallax
+  const glowEl = document.getElementById('crtCursorGlow');
+  const heroMedia = document.querySelector('.signal-hero-media');
+  if (glowEl && finePointer) {
+    let targetX = window.innerWidth * 0.5;
+    let targetY = window.innerHeight * 0.35;
+    let currentX = targetX;
+    let currentY = targetY;
+    let rafId = 0;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      glowEl.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
+      glowEl.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
+
+      if (heroMedia) {
+        const nx = (currentX / Math.max(1, window.innerWidth) - 0.5) * -10;
+        const ny = (currentY / Math.max(1, window.innerHeight) - 0.5) * -8;
+        heroMedia.style.setProperty('--hero-px', `${nx.toFixed(2)}px`);
+        heroMedia.style.setProperty('--hero-py', `${ny.toFixed(2)}px`);
+      }
+
+      if (Math.abs(targetX - currentX) > 0.35 || Math.abs(targetY - currentY) > 0.35) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!glowEl.classList.contains('is-active')) {
+          glowEl.classList.add('is-active');
+        }
+        if (!rafId) rafId = window.requestAnimationFrame(tick);
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('pointerleave', () => {
+      glowEl.classList.remove('is-active');
+    });
+
+    // 2. Per-card directional phosphor sheen
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        const card = e.target?.closest?.('.arch-featured-card, .arch-channel-card, .access-dest-row');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+      },
+      { passive: true },
+    );
+  }
+
+  // 3. Staggered scroll reveals for cards and broadcast blocks
+  const revealSelector = [
+    '.arch-featured-card',
+    '.arch-channel-card',
+    '.access-dest-row',
+    '.written-transmission-card',
+    '.signal-bar-wrap',
+  ].join(', ');
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+  );
+
+  const observeCards = () => {
+    const nodes = document.querySelectorAll(revealSelector);
+    nodes.forEach((el, idx) => {
+      if (el.classList.contains('is-visible')) return;
+      el.classList.add('rf-reveal');
+      el.style.setProperty('--rf-delay', `${Math.min(idx % 6, 5) * 55}ms`);
+      observer.observe(el);
+    });
+  };
+
+  observeCards();
+  window.addEventListener('hashchange', () => window.setTimeout(observeCards, 60));
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   loadContent();
   setupNavigation();
@@ -1132,4 +1233,5 @@ window.addEventListener('DOMContentLoaded', () => {
   setupArchiveTerminal();
   setupAccessForm();
   setupColdOpen();
+  setupRetrofuturismMotion();
 });
