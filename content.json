@@ -3992,6 +3992,16 @@
         "type": "video"
       },
       {
+        "id": "COM-0023",
+        "category": "station-logs",
+        "group": "COMMERCIALS",
+        "title": "Hit-Me Wireless Commercial",
+        "description": "A Hit-Me Wireless commercial from The City.",
+        "thumbnail": "https://res.cloudinary.com/dq6ylkimk/video/upload/so_2,w_640/v1796381928/kingvision/videos/Commercials/Hit_Me_Wireless_Commercial.jpg",
+        "video": "https://res.cloudinary.com/dq6ylkimk/video/upload/v1796381928/kingvision/videos/Commercials/Hit_Me_Wireless_Commercial.mp4",
+        "type": "video"
+      },
+      {
         "id": "LOG-0201",
         "category": "station-logs",
         "group": "2O2 RADIO",
@@ -4025,6 +4035,16 @@
         "title": "2.02 Radio — Intro",
         "description": "2.02 Radio broadcast intro",
         "video": "https://res.cloudinary.com/dq6ylkimk/video/upload/v1794669523/kingvision/videos/2O2_Radio/2O2Radio_Intro.mp4",
+        "type": "video"
+      },
+      {
+        "id": "LOG-0301",
+        "category": "station-logs",
+        "group": "KVTV PROGRAMMING",
+        "title": "Madeline Myers: Morning Meatloaf",
+        "description": "Morning Meals with Madeline Myers on KVTV.",
+        "thumbnail": "https://res.cloudinary.com/dq6ylkimk/video/upload/so_2,w_640/v1796381934/kingvision/videos/Madeline_Myers_Morning_Meatloaf.jpg",
+        "video": "https://res.cloudinary.com/dq6ylkimk/video/upload/v1796381934/kingvision/videos/Madeline_Myers_Morning_Meatloaf.mp4",
         "type": "video"
       },
       {
