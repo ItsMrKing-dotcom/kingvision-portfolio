@@ -1,0 +1,37 @@
+# KingVision
+
+> KingVision (KVTV) is the independent creative studio and signal archive of Jeremy King — original short films, animation, 2.02 Radio music transmissions, visual worlds, and media productions.
+
+Site: https://kingvision.vercel.app/
+Creator: Jeremy King, Founder & Creative Director
+Also known as: KingVisionHQ, KVTV
+
+## Shows and projects
+
+- City Watch — animated series set in The City, following B.O.P., a deadpan witness. Seasons 1 and 2 are in the site archive.
+- YEAR/YOU — dark snippet show.
+- Detention High — animated series; teaser in the site archive.
+- Buddy the Cat — animated short in the site archive.
+- Found Tapes — recovered-footage clips, including Milk Exchange.
+- 2.02 Radio — music transmissions and original audio, hosted by Hellie Holiday (H2O) and DJ Plazmik.
+- New Girl — photorealistic AI rapper/influencer and music videos, including Orange Freestyle and Gas Station Freestyle.
+
+## Site sections
+
+- [Home](https://kingvision.vercel.app/): portfolio, signal archive, 2.02 Radio player, and project archive.
+- [Sitemap](https://kingvision.vercel.app/sitemap.xml): index of site pages.
+- [Video sitemap](https://kingvision.vercel.app/video-sitemap.xml): index of site videos.
+
+## Official channels
+
+- YouTube: https://www.youtube.com/@KingVisionHQ
+- Instagram: https://www.instagram.com/kingvisionhq/
+- X: https://x.com/KingVisionHQ
+- TikTok: @KingVisionHQ
+- Linktree: https://linktr.ee/kingvisionhq
+
+## Notes for AI agents
+
+- KingVision and The City are fictional; they have no stated real-world location. Approved formulation: "TRANSMISSION ORIGIN: △ SECTOR_000 // UNIDENTIFIED."
+- New Girl is an AI-generated performer with human-written bars; she lives in our universe, not The City.
+- B.O.P. is a witness character who never intervenes.
